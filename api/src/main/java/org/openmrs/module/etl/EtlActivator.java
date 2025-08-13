@@ -9,22 +9,43 @@
  */
 package org.openmrs.module.etl;
 
+import lombok.RequiredArgsConstructor;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
+import org.openmrs.api.context.Context;
 import org.openmrs.module.BaseModuleActivator;
+import org.openmrs.module.DaemonToken;
+import org.openmrs.module.DaemonTokenAware;
+import org.openmrs.module.dbevent.DbEventListenerConfig;
+import org.openmrs.module.etl.api.VitalsFlattenedService;
+import org.openmrs.module.etl.dbevent.ETLDbEvent;
+import org.springframework.context.annotation.Bean;
+import org.springframework.stereotype.Component;
+
+import java.util.HashSet;
+import java.util.Set;
 
 /**
  * This class contains the logic that is run every time this module is either started or shutdown
  */
 public class EtlActivator extends BaseModuleActivator {
-	
-	private Log log = LogFactory.getLog(this.getClass());
-	
+
+
+	private final Log log = LogFactory.getLog(this.getClass());
+
 	/**
 	 * @see #started()
 	 */
 	public void started() {
 		log.info("Started Etl");
+		String sourceName = "PatientChangeSource";
+		DbEventListenerConfig listenerConfig = new DbEventListenerConfig(100002, sourceName);
+		listenerConfig.setDebeziumProperty("snapshot.mode", "schema_only");
+		Set<String> tables = new HashSet<>();
+		tables.add("obs");
+		listenerConfig.configureTablesToInclude(tables);
+		ETLDbEvent listener = new ETLDbEvent(Context.getService(VitalsFlattenedService.class));
+		listener.init(listenerConfig);
 	}
 	
 	/**
@@ -33,5 +54,5 @@ public class EtlActivator extends BaseModuleActivator {
 	public void shutdown() {
 		log.info("Shutdown Etl");
 	}
-	
+
 }

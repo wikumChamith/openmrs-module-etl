@@ -35,5 +35,50 @@
         <addForeignKeyConstraint constraintName="etl_item_owner_fk" baseTableName="etl_item" baseColumnNames="owner"  referencedTableName="users"
                                  referencedColumnNames="user_id" />
     </changeSet> -->
- 
+    
+    <changeSet id="etl-create-vitals" author="Wikum Weerakutti">
+        <validCheckSum>9:a1dc8ce51c85bf8eeac057833afb415a</validCheckSum>
+        <createTable tableName="vitals_flattened">
+            <column name="concept_id" type="int" />
+            <column name="person_id" type="int" />
+            <column name="obs_date_time" type="datetime" />
+            <column name="systolic_blood_pressure" type="double" />
+            <column name="diastolic_blood_pressure" type="double" />
+            <column name="temperature" type="double" />
+            <column name="height" type="double" />
+            <column name="weight" type="double" />
+            <column name="pulse" type="double" />
+            <column name="MUAC" type="double" />
+            <column name="respiratory_rate" type="double" />
+            <column name="SpO2" type="double" />
+        </createTable>
+    </changeSet>
+
+    <changeSet id="add-obs_id" author="Wikum Weerakutti">
+        <addColumn tableName="vitals_flattened">
+            <column name="obs_id" type="int" />
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="create-vitals-flattened" author="wikum">
+        <createTable tableName="vitals_flattened_etl">
+            <column name="obs_id" type="INT">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="person_id" type="INT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="obs_date_time" type="DATETIME"/>
+            <column name="systolic_blood_pressure" type="DOUBLE"/>
+            <column name="diastolic_blood_pressure" type="DOUBLE"/>
+            <column name="temperature" type="DOUBLE"/>
+            <column name="height" type="DOUBLE"/>
+            <column name="weight" type="DOUBLE"/>
+            <column name="pulse" type="DOUBLE"/>
+            <column name="MUAC" type="DOUBLE"/>
+            <column name="respiratory_rate" type="DOUBLE"/>
+            <column name="spO2" type="DOUBLE"/>
+        </createTable>
+    </changeSet>
+
 </databaseChangeLog>
