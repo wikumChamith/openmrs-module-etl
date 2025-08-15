@@ -11,7 +11,7 @@ import javax.persistence.Table;
 import java.util.Date;
 
 @Entity
-@Table(name = "vitals_flattened_etl")
+@Table(name = "encounter_flattened_etl")
 @Getter
 @Setter
 public class VitalsFlattened {
@@ -19,9 +19,6 @@ public class VitalsFlattened {
     @Id
     @Column(name = "encounter_id")
     private int encounterId;
-
-    @Column(name = "obs_id")
-    private int obsId;
 
     @Column(name = "person_id")
     private int personId;

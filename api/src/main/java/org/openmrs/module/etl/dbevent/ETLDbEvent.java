@@ -1,8 +1,6 @@
 package org.openmrs.module.etl.dbevent;
 
 import lombok.AllArgsConstructor;
-import lombok.Getter;
-import lombok.Setter;
 import org.openmrs.module.dbevent.DbEvent;
 import org.openmrs.module.dbevent.DbEventListener;
 import org.openmrs.module.dbevent.Operation;
@@ -10,8 +8,6 @@ import org.openmrs.module.etl.VitalsFlattened;
 import org.openmrs.module.etl.api.VitalsFlattenedService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Component;
 
 import javax.transaction.Transactional;
 import java.time.Instant;
@@ -55,7 +51,7 @@ public class ETLDbEvent extends DbEventListener {
             return;
         }
 
-        Integer obsId    = asInt(after.get("obs_id"));
+        Integer obsId    = asInt(after.get("encounter_id"));
         Integer personId = asInt(after.get("person_id"));
         Integer conceptId = asInt(after.get("concept_id"));
         // Source column is obs_datetime in obs; we will store into obs_date_time in flattened
@@ -80,15 +76,14 @@ public class ETLDbEvent extends DbEventListener {
             return;
         }
 
-        // Upsert by obsId
-        VitalsFlattened vf = new VitalsFlattened();
-        vf.setObsId(obsId);
-        vf.setPersonId(personId);
-        vf.setDate(obsDate);
+        vitalsFlattenedService.upsertEncounterVital(
+                obsId,
+                personId,
+                obsDate,
+                vitalCol,
+                vitalValue
+        );
 
-        applyVital(vf, vitalCol, vitalValue);
-
-        vitalsFlattenedService.save(vf);
     }
 
     private static Object extractValue(Map<String, Object> after) {
@@ -166,35 +161,4 @@ public class ETLDbEvent extends DbEventListener {
         return null;
     }
 
-    private static void applyVital(VitalsFlattened vf, String col, Double val) {
-        switch (col) {
-            case "Systolic blood pressure":
-                vf.setSystolicBloodPressure(val);
-                break;
-            case "Diastolic blood pressure":
-                vf.setDiastolicBloodPressure(val);
-                break;
-            case "Temperature":
-                vf.setTemperature(val);
-                break;
-            case "Height (cm)":
-                vf.setHeightCm(val);
-                break;
-            case "Weight (cm)":
-                vf.setWeightCm(val);
-                break;
-            case "Pulse":
-                vf.setPulse(val);
-                break;
-            case "MUAC":
-                vf.setMuac(val);
-                break;
-            case "Respiratory rate":
-                vf.setRespiratoryRate(val);
-                break;
-            case "SpO2":
-                vf.setSpo2(val);
-                break;
-        }
-    }
 }

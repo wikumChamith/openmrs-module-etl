@@ -5,64 +5,9 @@
     xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog/1.9
                   http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-1.9.xsd">
  
-    <!--
-    	See http://wiki.openmrs.org/display/docs/Module+liquibase+File for 
-    	documentation on this file.
-    
-        See http://www.liquibase.org/manual/home#available_database_refactorings
-        for a list of supported elements and attributes
-    -->
- 
- 	<!-- Uncomment the changeset below if you want to make the Item class persistable, see also Item and EtlDaoTest -->
- 	<!--
-	<changeSet id="etl-2016-08-02-12-21" author="raff">
-		<preConditions onFail="MARK_RAN">
-			<not><tableExists tableName="etl_item"/></not>
-		</preConditions>
-		<comment>
-			Creating the etl_item table
-		</comment>
-		<createTable tableName="etl_item">
-			<column name="etl_item_id" type="int" autoIncrement="true">
-				<constraints primaryKey="true" nullable="false"/>
-			</column>
-			<column name="uuid" type="char(38)">
-				<constraints nullable="false" unique="true"></constraints>
-			</column>
-			<column name="owner" type="int" />
-			<column name="description" type="varchar(255)" />
-		</createTable>
-        <addForeignKeyConstraint constraintName="etl_item_owner_fk" baseTableName="etl_item" baseColumnNames="owner"  referencedTableName="users"
-                                 referencedColumnNames="user_id" />
-    </changeSet> -->
-    
-    <changeSet id="etl-create-vitals" author="Wikum Weerakutti">
-        <validCheckSum>9:a1dc8ce51c85bf8eeac057833afb415a</validCheckSum>
-        <createTable tableName="vitals_flattened">
-            <column name="concept_id" type="int" />
-            <column name="person_id" type="int" />
-            <column name="obs_date_time" type="datetime" />
-            <column name="systolic_blood_pressure" type="double" />
-            <column name="diastolic_blood_pressure" type="double" />
-            <column name="temperature" type="double" />
-            <column name="height" type="double" />
-            <column name="weight" type="double" />
-            <column name="pulse" type="double" />
-            <column name="MUAC" type="double" />
-            <column name="respiratory_rate" type="double" />
-            <column name="SpO2" type="double" />
-        </createTable>
-    </changeSet>
-
-    <changeSet id="add-obs_id" author="Wikum Weerakutti">
-        <addColumn tableName="vitals_flattened">
-            <column name="obs_id" type="int" />
-        </addColumn>
-    </changeSet>
-
-    <changeSet id="create-vitals-flattened" author="wikum">
-        <createTable tableName="vitals_flattened_etl">
-            <column name="obs_id" type="INT">
+    <changeSet id="create-encounter-flattened" author="wikum">
+        <createTable tableName="encounter_flattened_etl">
+            <column name="encounter_id" type="INT">
                 <constraints primaryKey="true" nullable="false"/>
             </column>
             <column name="person_id" type="INT">
