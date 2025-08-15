@@ -25,16 +25,16 @@ public class VitalsFlattenedServiceImpl extends BaseOpenmrsService implements Vi
     }
 
     public void processObsChange(Map<String, Object> after) {
-        Integer encounterId = asInt(after.get("encounter_id"));
-        Integer personId = asInt(after.get("person_id"));
-        Integer conceptId = asInt(after.get("concept_id"));
+        Integer encounterId = (Integer) after.get("encounter_id");
+        Integer personId = (Integer) after.get("person_id");
+        Integer conceptId = (Integer) after.get("concept_id");
         Date obsDate = toDate(after.get("obs_datetime"));
 
         if (encounterId == null || personId == null || conceptId == null || obsDate == null) {
             throw new IllegalArgumentException("Missing encounter_id/person_id/concept_id/obs_datetime");
         }
 
-        Double vitalValue = coerceToDouble(extractValue(after));
+        Double vitalValue = (Double) extractValue(after);
         if (vitalValue == null) {
             throw new IllegalArgumentException("Vital value is null or non-numeric");
         }
@@ -47,47 +47,15 @@ public class VitalsFlattenedServiceImpl extends BaseOpenmrsService implements Vi
             vf = new VitalsFlattened();
             vf.setEncounterId(encounterId);
             vf.setPersonId(personId);
-            vf.setDate(obsDate);
-            applyVital(vf, vital, vitalValue);
-        } else {
-            vf.setDate(obsDate);
-            applyVital(vf, vital, vitalValue);
         }
+        vf.setDate(obsDate);
+        applyVital(vf, vital, vitalValue);
 
         vitalsETLDao.saveVitals(vf);
     }
-
     private static Object extractValue(Map<String, Object> after) {
+        // Currently vitals are only saved as value_numeric
         if (after.get("value_numeric") != null) return after.get("value_numeric");
-        if (after.get("value_text") != null) return after.get("value_text");
-        if (after.get("value_coded") != null) return after.get("value_coded");
-        if (after.get("value_datetime") != null) return after.get("value_datetime");
-        if (after.get("value_complex") != null) return after.get("value_complex");
-        return null;
-    }
-
-    private static Integer asInt(Object o) {
-        if (o instanceof Integer) return (Integer) o;
-        if (o instanceof Long) return ((Long) o).intValue();
-        if (o instanceof Number) return ((Number) o).intValue();
-        if (o instanceof CharSequence) {
-            try {
-                return Integer.valueOf(o.toString());
-            } catch (Exception ignored) {
-            }
-        }
-        return null;
-    }
-
-    private static Double coerceToDouble(Object v) {
-        if (v == null) return null;
-        if (v instanceof Number) return ((Number) v).doubleValue();
-        if (v instanceof CharSequence) {
-            try {
-                return Double.valueOf(v.toString());
-            } catch (Exception ignored) {
-            }
-        }
         return null;
     }
 
